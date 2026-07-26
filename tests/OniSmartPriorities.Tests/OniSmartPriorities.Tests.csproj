@@ -16,6 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="../../src/OniSmartPriorities/AutoSkillPolicy.cs" Link="AutoSkillPolicy.cs" />
     <Compile Include="../../src/OniSmartPriorities/PriorityPolicy.cs" Link="PriorityPolicy.cs" />
   </ItemGroup>
 </Project>

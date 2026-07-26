@@ -1,6 +1,7 @@
 using HarmonyLib;
 using KMod;
 using PeterHan.PLib.Core;
+using PeterHan.PLib.Options;
 using PeterHan.PLib.UI;
 using UnityEngine;
 
@@ -12,6 +13,7 @@ namespace OniSmartPriorities
         {
             base.OnLoad(harmony);
             PUtil.InitLibrary();
+            new POptions().RegisterOptions(this, typeof(SmartPrioritiesConfig));
             SmartPrioritiesController.Configure(SmartPrioritiesConfig.Load(path));
             Debug.Log("[Smart Priorities] Mod loaded.");
         }

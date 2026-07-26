@@ -55,8 +55,12 @@ namespace OniSmartPriorities
 
         private static void Rebalance()
         {
-            var workers = Components.LiveMinionIdentities.Items
+            var liveIdentities = Components.LiveMinionIdentities.Items
                 .Where(identity => identity != null && !identity.HasTag(GameTags.Dead))
+                .ToList();
+            AutoSkillController.TryLearnForColony(liveIdentities, config);
+
+            var workers = liveIdentities
                 .Select(identity => new Worker(identity))
                 .Where(worker => worker.IsValid && worker.State.Enabled)
                 .ToList();

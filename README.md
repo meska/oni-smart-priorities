@@ -36,6 +36,21 @@ impostazione predefinita, ma può essere disattivato e riattivato
 individualmente. La scelta viene salvata nella partita; quando è disattivato,
 la mod lascia intatte le priorità personali di quel duplicante.
 
+## Apprendimento automatico delle skill
+
+Dalle opzioni della mod si può attivare `Auto-learn skills toward interests`.
+Quando è attiva, Smart Priorities cerca per ogni duplicante la skill con cuore
+raggiungibile tramite il percorso più corto. Se servono prerequisiti senza
+cuore, conserva i punti finché può apprendere l'intero percorso in una volta
+sola, senza lasciare il duplicante a metà.
+
+Prima di spendere i punti, la mod simula il morale e l'aspettativa risultanti:
+procede soltanto se il percorso completo non crea un deficit di morale. A
+parità di lunghezza preferisce il ramo legato al lavoro in cui il duplicante è
+più competente. La funzione supporta duplicanti organici e bionici, è
+disattivata per impostazione predefinita e può essere cambiata a partita
+avviata senza riavviare ONI.
+
 ## Build
 
 ```sh

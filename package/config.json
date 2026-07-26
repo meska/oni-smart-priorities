@@ -4,5 +4,6 @@
   "MaximumPriority": 5,
   "LifeSupportPriority": 4,
   "TogglePriority": 5,
-  "RebalanceIntervalSeconds": 60.0
+  "RebalanceIntervalSeconds": 60.0,
+  "AutoLearnInterestSkills": false
 }

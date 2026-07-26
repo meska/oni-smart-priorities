@@ -1,42 +1,54 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using Newtonsoft.Json;
+using PeterHan.PLib.Options;
 using UnityEngine;
 
 namespace OniSmartPriorities
 {
-    public sealed class SmartPrioritiesConfig
+    [ConfigFile(IndentOutput: true, SharedConfigLocation: true)]
+    [ModInfo("https://github.com/meska/oni-smart-priorities", "preview.png")]
+    public sealed class SmartPrioritiesConfig : IOptions
     {
+        [JsonProperty]
         public int MinimumPriority { get; set; } = 2;
 
+        [JsonProperty]
         public int EqualLevelPriority { get; set; } = 3;
 
+        [JsonProperty]
         public int MaximumPriority { get; set; } = 5;
 
+        [JsonProperty]
         public int LifeSupportPriority { get; set; } = 4;
 
+        [JsonProperty]
         public int TogglePriority { get; set; } = 5;
 
+        [JsonProperty]
         public float RebalanceIntervalSeconds { get; set; } = 60f;
+
+        [Option(
+            "Auto-learn skills toward interests",
+            "Automatically saves enough points for a complete route to an interest "
+                + "skill, then learns the prerequisites and target only when the "
+                + "result remains within the duplicant's available morale.",
+            "Skill automation")]
+        [JsonProperty]
+        public bool AutoLearnInterestSkills { get; set; }
 
         public static SmartPrioritiesConfig Load(string modPath)
         {
-            var configPath = Path.Combine(modPath, "config.json");
-
             try
             {
-                if (!File.Exists(configPath))
-                {
-                    Debug.LogWarning("[Smart Priorities] config.json not found; using defaults.");
-                    return new SmartPrioritiesConfig();
-                }
-
-                var config = JsonConvert.DeserializeObject<SmartPrioritiesConfig>(
-                    File.ReadAllText(configPath));
+                MigrateLegacyConfig(modPath);
+                var config = POptions.ReadSettings<SmartPrioritiesConfig>();
 
                 if (config == null || !config.IsValid())
                 {
-                    Debug.LogWarning("[Smart Priorities] Invalid config.json; using defaults.");
+                    Debug.LogWarning(
+                        "[Smart Priorities] Missing or invalid options; using defaults.");
                     return new SmartPrioritiesConfig();
                 }
 
@@ -51,6 +63,29 @@ namespace OniSmartPriorities
             }
         }
 
+        public void OnOptionsChanged()
+        {
+            if (!IsValid())
+            {
+                Debug.LogWarning(
+                    "[Smart Priorities] Invalid options; restoring defaults.");
+                var defaults = new SmartPrioritiesConfig();
+                POptions.WriteSettings(defaults);
+                SmartPrioritiesController.Configure(defaults);
+                SmartPrioritiesController.RequestRebalance();
+                return;
+            }
+
+            // El toggle novo entra in funzione subito, senza reiniciar ONI.
+            SmartPrioritiesController.Configure(this);
+            SmartPrioritiesController.RequestRebalance();
+        }
+
+        public IEnumerable<IOptionsEntry> CreateOptions()
+        {
+            return null;
+        }
+
         public bool IsValid()
         {
             return MinimumPriority >= 1
@@ -63,6 +98,24 @@ namespace OniSmartPriorities
                 && TogglePriority <= 5
                 && RebalanceIntervalSeconds >= 5f
                 && RebalanceIntervalSeconds <= 600f;
+        }
+
+        private static void MigrateLegacyConfig(string modPath)
+        {
+            var sharedPath = POptions.GetConfigFilePath(typeof(SmartPrioritiesConfig));
+            var legacyPath = Path.Combine(modPath, "config.json");
+            if (File.Exists(sharedPath) || !File.Exists(legacyPath))
+            {
+                return;
+            }
+
+            var legacy = JsonConvert.DeserializeObject<SmartPrioritiesConfig>(
+                File.ReadAllText(legacyPath));
+            if (legacy != null && legacy.IsValid())
+            {
+                // Copia una volta sola: Local e Workshop dopo usa i stessi valori.
+                POptions.WriteSettings(legacy);
+            }
         }
     }
 }

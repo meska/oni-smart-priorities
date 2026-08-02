@@ -55,14 +55,16 @@ avviata senza riavviare ONI.
 
 Quando si apre un Printing Pod, Smart Priorities conta i duplicanti vivi
 presenti su ciascun asteroide e le relative attitudini e skill già apprese. Su
-ogni candidato mostra quali competenze di lavoro sono assenti o meno coperte e
-contrassegna con una stella la scelta migliore per l'asteroide del portale
-cliccato.
+ogni candidato colora in verde il nome dell'interesse e il relativo valore
+della skill quando quella competenza è tra le meno coperte sull'asteroide del
+portale cliccato. Li colora invece in giallo quando la stessa competenza è
+ancora più rara su un altro asteroide abitato. Le competenze già ben coperte
+restano nel colore normale, mentre una stella contrassegna la scelta migliore
+per il portale aperto.
 
-Il consiglio riporta il numero di duplicanti e la copertura corrente di ogni
-competenza. Se il candidato colma una lacuna più importante su un altro
-asteroide abitato, viene indicato anche quello, senza cambiare la raccomandazione
-principale legata al portale aperto.
+La valutazione evita quindi di consigliare un altro duplicante per un mestiere
+già molto rappresentato e viene ricalcolata anche quando si rilanciano i
+candidati.
 
 ## Build
 

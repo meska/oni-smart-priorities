@@ -89,12 +89,14 @@ namespace OniSmartPriorities
             string candidateId,
             RecruitmentWorldMatch targetWorld,
             RecruitmentWorldMatch bestWorld,
-            bool isBestForTarget)
+            bool isBestForTarget,
+            IReadOnlyDictionary<string, RecruitmentSkillHighlight> skillHighlights)
         {
             CandidateId = candidateId;
             TargetWorld = targetWorld;
             BestWorld = bestWorld;
             IsBestForTarget = isBestForTarget;
+            SkillHighlights = skillHighlights;
         }
 
         public string CandidateId { get; }
@@ -104,6 +106,32 @@ namespace OniSmartPriorities
         public RecruitmentWorldMatch BestWorld { get; }
 
         public bool IsBestForTarget { get; }
+
+        public IReadOnlyDictionary<string, RecruitmentSkillHighlight>
+            SkillHighlights
+        { get; }
+    }
+
+    internal enum RecruitmentHighlightKind
+    {
+        None,
+        TargetWorld,
+        OtherWorld
+    }
+
+    internal sealed class RecruitmentSkillHighlight
+    {
+        public RecruitmentSkillHighlight(
+            RecruitmentHighlightKind kind,
+            string worldName)
+        {
+            Kind = kind;
+            WorldName = worldName ?? string.Empty;
+        }
+
+        public RecruitmentHighlightKind Kind { get; }
+
+        public string WorldName { get; }
     }
 
     internal static class RecruitmentAdvisorPolicy
@@ -156,6 +184,15 @@ namespace OniSmartPriorities
                 .ThenBy(candidate => candidate.CandidateId, StringComparer.Ordinal)
                 .First()
                 .CandidateId;
+            var offeredSkillIds = candidates
+                .SelectMany(candidate => candidate.AptitudeSkillGroupIds)
+                .Where(skillId => !string.IsNullOrEmpty(skillId))
+                .Distinct(StringComparer.Ordinal)
+                .ToArray();
+            var leastTargetCoverage = offeredSkillIds
+                .Select(skillId => GetCoverage(targetWorld, skillId))
+                .DefaultIfEmpty(0)
+                .Min();
 
             return matchesByCandidate.ToDictionary(
                 pair => pair.Key,
@@ -174,9 +211,63 @@ namespace OniSmartPriorities
                         pair.Key,
                         targetMatch,
                         bestWorldMatch,
-                        pair.Key == bestCandidateId);
+                        pair.Key == bestCandidateId,
+                        BuildHighlights(
+                            pair.Value,
+                            targetWorldId,
+                            leastTargetCoverage));
                 },
                 StringComparer.Ordinal);
+        }
+
+        private static IReadOnlyDictionary<string, RecruitmentSkillHighlight>
+            BuildHighlights(
+                IReadOnlyCollection<RecruitmentWorldMatch> matches,
+                int targetWorldId,
+                int leastTargetCoverage)
+        {
+            var target = matches.First(match => match.WorldId == targetWorldId);
+            return target.ScarceSkillGroupIds.ToDictionary(
+                skillId => skillId,
+                skillId =>
+                {
+                    var targetCoverage = GetCoverage(target, skillId);
+                    var betterWorld = matches
+                        .Where(match => match.WorldId != targetWorldId
+                            && GetCoverage(match, skillId) < targetCoverage)
+                        .OrderBy(match => GetCoverage(match, skillId))
+                        .ThenBy(match => match.WorldName, StringComparer.Ordinal)
+                        .FirstOrDefault();
+                    if (betterWorld != null)
+                    {
+                        return new RecruitmentSkillHighlight(
+                            RecruitmentHighlightKind.OtherWorld,
+                            betterWorld.WorldName);
+                    }
+
+                    return new RecruitmentSkillHighlight(
+                        targetCoverage == leastTargetCoverage
+                            ? RecruitmentHighlightKind.TargetWorld
+                            : RecruitmentHighlightKind.None,
+                        target.WorldName);
+                },
+                StringComparer.Ordinal);
+        }
+
+        private static int GetCoverage(RecruitmentWorld world, string skillId)
+        {
+            return world.SkillCoverage.TryGetValue(skillId, out var count)
+                ? Math.Max(0, count)
+                : 0;
+        }
+
+        private static int GetCoverage(
+            RecruitmentWorldMatch world,
+            string skillId)
+        {
+            return world.SkillCoverage.TryGetValue(skillId, out var count)
+                ? Math.Max(0, count)
+                : 0;
         }
 
         private static RecruitmentWorldMatch Match(
@@ -203,7 +294,6 @@ namespace OniSmartPriorities
                 .Select(skill => skill.Id)
                 .ToArray();
             var scarceSkills = distinctSkills
-                .Take(3)
                 .Select(skill => skill.Id)
                 .ToArray();
 

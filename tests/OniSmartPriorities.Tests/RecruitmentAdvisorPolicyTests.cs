@@ -113,6 +113,50 @@ namespace OniSmartPriorities.Tests
             Assert.Empty(advice);
         }
 
+        [Fact]
+        public void HighlightsLeastCoveredSkillGreenOnClickedWorld()
+        {
+            var advice = Evaluate(
+                candidates: new[]
+                {
+                    Candidate("Cook", "Cooking"),
+                    Candidate("Builder", "Building")
+                },
+                worlds: new[]
+                {
+                    World(1, "Terra", ("Cooking", 0), ("Building", 3))
+                },
+                targetWorldId: 1);
+
+            Assert.Equal(
+                RecruitmentHighlightKind.TargetWorld,
+                advice["Cook"].SkillHighlights["Cooking"].Kind);
+            Assert.Equal(
+                RecruitmentHighlightKind.None,
+                advice["Builder"].SkillHighlights["Building"].Kind);
+        }
+
+        [Fact]
+        public void HighlightsSkillYellowWhenAnotherWorldNeedsItMore()
+        {
+            var advice = Evaluate(
+                candidates: new[]
+                {
+                    Candidate("Cook", "Cooking"),
+                    Candidate("Builder", "Building")
+                },
+                worlds: new[]
+                {
+                    World(1, "Terra", ("Cooking", 1), ("Building", 3)),
+                    World(2, "Ceres", ("Cooking", 0), ("Building", 4))
+                },
+                targetWorldId: 1);
+
+            var cooking = advice["Cook"].SkillHighlights["Cooking"];
+            Assert.Equal(RecruitmentHighlightKind.OtherWorld, cooking.Kind);
+            Assert.Equal("Ceres", cooking.WorldName);
+        }
+
         private static IReadOnlyDictionary<string, RecruitmentAdvice> Evaluate(
             IReadOnlyCollection<RecruitmentCandidate> candidates,
             IReadOnlyCollection<RecruitmentWorld> worlds,

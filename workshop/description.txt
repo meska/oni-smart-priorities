@@ -1,6 +1,6 @@
 [h1]Smart Priorities[/h1]
-[b]Current version: 2.4.0[/b]
-[b]Version 2.4:[/b] The Printing Pod now compares each candidate with the living duplicants, interests, and learned skills on every inhabited asteroid. It highlights the best choice for the clicked pod, shows missing or least-covered work skills with current counts, and notes when a candidate is more urgently needed on another asteroid.
+[b]Current version: 2.4.1[/b]
+[b]Version 2.4.1:[/b] Printing Pod interests and their matching skill values are green when that job is among the least represented on the clicked asteroid, yellow when it is even more useful on another inhabited asteroid, and unchanged when the job is already well covered. The best candidate for the clicked pod is marked with a star.
 [b]Version 2.3:[/b] Optional automatic skill learning now saves enough points for a complete route to a duplicant's next interest skill, includes required non-interest prerequisites, and proceeds only when the final morale remains safe.
 [b]Version 2.2:[/b] Life Support is always High (4) and Toggle is always Very High (5), since these essential categories have no meaningful skill to rank.
 [b]Version 2.1:[/b] Manage each duplicant directly from a new checkbox column in the Priorities screen. The header checkbox toggles the whole colony.
@@ -25,7 +25,7 @@ Automatically balances duplicant work priorities according to their relative ski
 [*]Waits until the whole path is affordable instead of spending points on partial routes.
 [*]Skill automation is disabled by default and can be changed from the mod options without restarting.
 [*]Advises which Printing Pod candidate best fills missing or scarce skills on the asteroid whose pod was opened.
-[*]Shows current duplicant and skill coverage counts, plus a more suitable inhabited asteroid when applicable.
+[*]Colors underrepresented interests and skill values green for the clicked asteroid, or yellow when another inhabited asteroid needs them more.
 [/list]
 
 [b]Source code and releases[/b]

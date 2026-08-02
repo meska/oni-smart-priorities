@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using UnityEngine;
 
@@ -9,6 +10,14 @@ namespace OniSmartPriorities
     internal static class RecruitmentAdvisorController
     {
         private const string AdviceMarker = "\n\n<color=#78D6C6><b>Smart Priorities</b></color>";
+        private static readonly Color NeededHereColor =
+            new Color32(83, 205, 112, 255);
+        private static readonly Color NeededElsewhereColor =
+            new Color32(242, 193, 55, 255);
+        private static readonly ConditionalWeakTable<LocText, OriginalTextColor>
+            OriginalTextColors = new ConditionalWeakTable<LocText, OriginalTextColor>();
+        private static readonly System.Reflection.FieldInfo AptitudeEntriesField =
+            AccessTools.Field(typeof(CharacterContainer), "aptitudeEntries");
         private static readonly System.Reflection.FieldInfo ContainersField =
             AccessTools.Field(typeof(CharacterContainer), "containers");
         private static readonly System.Reflection.FieldInfo ControllerField =
@@ -69,6 +78,7 @@ namespace OniSmartPriorities
                         continue;
                     }
 
+                    ApplyHighlights(container, item);
                     label.text = baseDescription + FormatAdvice(item);
                 }
             }
@@ -178,49 +188,91 @@ namespace OniSmartPriorities
         private static string FormatAdvice(RecruitmentAdvice advice)
         {
             var target = advice.TargetWorld;
-            var prefix = advice.IsBestForTarget ? "★ Best pick" : "Target fit";
-            var targetSkills = FormatSkills(
-                target,
-                target.MissingSkillGroupIds.Count > 0
-                    ? target.MissingSkillGroupIds
-                    : target.ScarceSkillGroupIds);
-            var reason = target.MissingSkillGroupIds.Count > 0
-                ? "missing"
-                : "least covered";
-            var text = AdviceMarker
-                + $"\n{prefix} for {target.WorldName} "
-                + $"({target.Population} dupes): {targetSkills} ({reason})";
-
-            var bestWorld = advice.BestWorld;
-            if (bestWorld.WorldId != target.WorldId
-                && bestWorld.MissingSkillGroupIds.Count > 0)
+            var lines = new List<string>();
+            if (advice.IsBestForTarget)
             {
-                text += $"\nAlso needed on {bestWorld.WorldName}: "
-                    + FormatSkills(bestWorld, bestWorld.MissingSkillGroupIds);
+                lines.Add($"★ Best pick for {target.WorldName}");
             }
 
-            return text;
+            var otherWorlds = advice.SkillHighlights.Values
+                .Where(highlight =>
+                    highlight.Kind == RecruitmentHighlightKind.OtherWorld)
+                .Select(highlight => highlight.WorldName)
+                .Where(name => !string.IsNullOrEmpty(name))
+                .Distinct(StringComparer.Ordinal)
+                .ToArray();
+            if (otherWorlds.Length > 0)
+            {
+                lines.Add("Yellow skills are scarcer on: "
+                    + string.Join(", ", otherWorlds));
+            }
+
+            return lines.Count == 0
+                ? string.Empty
+                : AdviceMarker + "\n" + string.Join("\n", lines);
         }
 
-        private static string FormatSkills(
-            RecruitmentWorldMatch world,
-            IEnumerable<string> groupIds)
+        private static void ApplyHighlights(
+            CharacterContainer container,
+            RecruitmentAdvice advice)
         {
-            var names = groupIds
-                .Take(3)
-                .Select(groupId => new
+            var entries = AptitudeEntriesField?.GetValue(container)
+                as List<GameObject>;
+            if (entries == null)
+            {
+                return;
+            }
+
+            foreach (var label in entries
+                .Where(entry => entry != null)
+                .SelectMany(entry => entry.GetComponentsInChildren<LocText>(true))
+                .Where(label => label != null))
+            {
+                // Prima se rimette i colori Klei, cussì un reroll no lascia falsi verdi.
+                label.color = OriginalTextColors
+                    .GetValue(label, item => new OriginalTextColor(item.color))
+                    .Value;
+            }
+
+            foreach (var highlight in advice.SkillHighlights)
+            {
+                if (highlight.Value.Kind == RecruitmentHighlightKind.None)
                 {
-                    Group = Db.Get().SkillGroups.Get(groupId),
-                    Count = world.SkillCoverage.TryGetValue(
-                        groupId,
-                        out var count)
-                        ? count
-                        : 0
-                })
-                .Where(item => item.Group != null)
-                .Select(item => $"{item.Group.Name} ({item.Count})")
-                .ToArray();
-            return names.Length > 0 ? string.Join(", ", names) : "general support";
+                    continue;
+                }
+
+                var group = Db.Get().SkillGroups.Get(highlight.Key);
+                var entry = entries.FirstOrDefault(candidate => candidate != null
+                    && candidate.GetComponentsInChildren<LocText>(true)
+                        .Any(label => label != null && label.text == group?.Name));
+                if (entry == null)
+                {
+                    continue;
+                }
+
+                var color = highlight.Value.Kind
+                    == RecruitmentHighlightKind.OtherWorld
+                    ? NeededElsewhereColor
+                    : NeededHereColor;
+                foreach (var label in entry.GetComponentsInChildren<LocText>(true))
+                {
+                    if (label != null)
+                    {
+                        // Nome interesse e valore skill ciapa el stesso colore.
+                        label.color = color;
+                    }
+                }
+            }
+        }
+
+        private sealed class OriginalTextColor
+        {
+            public OriginalTextColor(Color value)
+            {
+                Value = value;
+            }
+
+            public Color Value { get; }
         }
 
         private static string GetWorldName(WorldContainer world)

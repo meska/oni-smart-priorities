@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 2.4.3 - 2026-08-03
+
+### Fixed
+
+- Keep a scarce skill green for the clicked Printing Pod even when another
+  asteroid has a lower absolute count for the same skill.
+
 ## 2.4.2 - 2026-08-02
 
 ### Fixed

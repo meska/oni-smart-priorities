@@ -232,6 +232,14 @@ namespace OniSmartPriorities
                 skillId =>
                 {
                     var targetCoverage = GetCoverage(target, skillId);
+                    // Se xe rara sul portale cliccà, el verde vien sempre prima.
+                    if (targetCoverage == leastTargetCoverage)
+                    {
+                        return new RecruitmentSkillHighlight(
+                            RecruitmentHighlightKind.TargetWorld,
+                            target.WorldName);
+                    }
+
                     var betterWorld = matches
                         .Where(match => match.WorldId != targetWorldId
                             && GetCoverage(match, skillId) < targetCoverage)
@@ -246,9 +254,7 @@ namespace OniSmartPriorities
                     }
 
                     return new RecruitmentSkillHighlight(
-                        targetCoverage == leastTargetCoverage
-                            ? RecruitmentHighlightKind.TargetWorld
-                            : RecruitmentHighlightKind.None,
+                        RecruitmentHighlightKind.None,
                         target.WorldName);
                 },
                 StringComparer.Ordinal);

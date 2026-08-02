@@ -147,13 +147,34 @@ namespace OniSmartPriorities.Tests
                 },
                 worlds: new[]
                 {
-                    World(1, "Terra", ("Cooking", 1), ("Building", 3)),
+                    World(1, "Terra", ("Cooking", 2), ("Building", 0)),
                     World(2, "Ceres", ("Cooking", 0), ("Building", 4))
                 },
                 targetWorldId: 1);
 
             var cooking = advice["Cook"].SkillHighlights["Cooking"];
             Assert.Equal(RecruitmentHighlightKind.OtherWorld, cooking.Kind);
+            Assert.Equal("Ceres", cooking.WorldName);
+        }
+
+        [Fact]
+        public void KeepsScarceSkillGreenWhenClickedWorldIsNotTheFirstWorld()
+        {
+            var advice = Evaluate(
+                candidates: new[]
+                {
+                    Candidate("Cook", "Cooking"),
+                    Candidate("Builder", "Building")
+                },
+                worlds: new[]
+                {
+                    World(1, "Terra", ("Cooking", 0), ("Building", 3)),
+                    World(2, "Ceres", ("Cooking", 1), ("Building", 4))
+                },
+                targetWorldId: 2);
+
+            var cooking = advice["Cook"].SkillHighlights["Cooking"];
+            Assert.Equal(RecruitmentHighlightKind.TargetWorld, cooking.Kind);
             Assert.Equal("Ceres", cooking.WorldName);
         }
 

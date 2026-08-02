@@ -1,6 +1,6 @@
 [h1]Smart Priorities[/h1]
-[b]Current version: 2.4.1[/b]
-[b]Version 2.4.1:[/b] Printing Pod interests and their matching skill values are green when that job is among the least represented on the clicked asteroid, yellow when it is even more useful on another inhabited asteroid, and unchanged when the job is already well covered. The best candidate for the clicked pod is marked with a star.
+[b]Current version: 2.4.3[/b]
+[b]Version 2.4.3:[/b] Printing Pod interests and their matching skill values stay green when that job is among the least represented on the clicked asteroid. Yellow is used only when the clicked asteroid has better coverage and another inhabited asteroid needs that job more. The best candidate for the clicked pod is marked with a star.
 [b]Version 2.3:[/b] Optional automatic skill learning now saves enough points for a complete route to a duplicant's next interest skill, includes required non-interest prerequisites, and proceeds only when the final morale remains safe.
 [b]Version 2.2:[/b] Life Support is always High (4) and Toggle is always Very High (5), since these essential categories have no meaningful skill to rank.
 [b]Version 2.1:[/b] Manage each duplicant directly from a new checkbox column in the Priorities screen. The header checkbox toggles the whole colony.

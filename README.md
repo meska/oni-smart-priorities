@@ -58,9 +58,10 @@ presenti su ciascun asteroide e le relative attitudini e skill già apprese. Su
 ogni candidato colora in verde il nome dell'interesse e il relativo valore
 della skill quando quella competenza è tra le meno coperte sull'asteroide del
 portale cliccato. Li colora invece in giallo quando la stessa competenza è
-ancora più rara su un altro asteroide abitato. Le competenze già ben coperte
-restano nel colore normale, mentre una stella contrassegna la scelta migliore
-per il portale aperto.
+ancora più rara su un altro asteroide abitato ma non è tra le competenze meno
+coperte del portale aperto. Il verde del portale cliccato ha quindi sempre la
+precedenza. Le competenze già ben coperte restano nel colore normale, mentre
+una stella contrassegna la scelta migliore per il portale aperto.
 
 La valutazione evita quindi di consigliare un altro duplicante per un mestiere
 già molto rappresentato e viene ricalcolata anche quando si rilanciano i

@@ -73,4 +73,13 @@ namespace OniSmartPriorities
             SmartPrioritiesController.TryRebalance();
         }
     }
+
+    [HarmonyPatch(typeof(CharacterContainer), "SetInfoText")]
+    internal static class CharacterContainerSetInfoTextPatch
+    {
+        private static void Postfix()
+        {
+            RecruitmentAdvisorController.Refresh();
+        }
+    }
 }

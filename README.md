@@ -51,6 +51,19 @@ più competente. La funzione supporta duplicanti organici e bionici, è
 disattivata per impostazione predefinita e può essere cambiata a partita
 avviata senza riavviare ONI.
 
+## Consigli dal Printing Pod
+
+Quando si apre un Printing Pod, Smart Priorities conta i duplicanti vivi
+presenti su ciascun asteroide e le relative attitudini e skill già apprese. Su
+ogni candidato mostra quali competenze di lavoro sono assenti o meno coperte e
+contrassegna con una stella la scelta migliore per l'asteroide del portale
+cliccato.
+
+Il consiglio riporta il numero di duplicanti e la copertura corrente di ogni
+competenza. Se il candidato colma una lacuna più importante su un altro
+asteroide abitato, viene indicato anche quello, senza cambiare la raccomandazione
+principale legata al portale aperto.
+
 ## Build
 
 ```sh

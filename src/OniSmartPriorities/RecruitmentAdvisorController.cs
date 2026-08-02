@@ -191,7 +191,7 @@ namespace OniSmartPriorities
             var lines = new List<string>();
             if (advice.IsBestForTarget)
             {
-                lines.Add($"★ Best pick for {target.WorldName}");
+                lines.Add("★ Best pick for this asteroid");
             }
 
             var otherWorlds = advice.SkillHighlights.Values
@@ -277,14 +277,13 @@ namespace OniSmartPriorities
 
         private static string GetWorldName(WorldContainer world)
         {
-            if (!string.IsNullOrWhiteSpace(world.overrideName))
+            var properName = world.GetProperName();
+            if (!string.IsNullOrWhiteSpace(properName))
             {
-                return world.overrideName;
+                return properName;
             }
 
-            return string.IsNullOrWhiteSpace(world.worldName)
-                ? $"World {world.id + 1}"
-                : world.worldName;
+            return $"World {world.id + 1}";
         }
 
         private static string StripAdvice(string text)

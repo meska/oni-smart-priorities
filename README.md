@@ -67,6 +67,13 @@ La valutazione evita quindi di consigliare un altro duplicante per un mestiere
 già molto rappresentato e viene ricalcolata anche quando si rilanciano i
 candidati.
 
+## Aggiornamenti Workshop affidabili
+
+La mod controlla direttamente il pacchetto pubblicato su Steam quando si apre
+il menu principale. Se la cache legacy di ONI è rimasta indietro, scarica il
+pacchetto corretto in background e ne pianifica l'installazione al riavvio,
+senza modificare le altre mod e conservando `config.json`.
+
 ## Build
 
 ```sh

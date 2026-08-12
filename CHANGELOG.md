@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 2.5.1 - 2026-08-12
+
+### Changed
+
+- Apply automatic priority changes incrementally instead of invalidating every
+  affected duplicant's chore selection in a single simulation frame.
+
 ## 2.5.0 - 2026-08-03
 
 ### Added

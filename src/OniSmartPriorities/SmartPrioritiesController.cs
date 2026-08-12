@@ -7,8 +7,13 @@ namespace OniSmartPriorities
 {
     public static class SmartPrioritiesController
     {
+        private const int PriorityChangesPerSecond = 2;
+
         private static SmartPrioritiesConfig config = new SmartPrioritiesConfig();
+        private static readonly IncrementalBatch<PriorityUpdate> pendingUpdates =
+            new IncrementalBatch<PriorityUpdate>();
         private static float nextRebalanceTime = -1f;
+        private static float nextUpdateTime = -1f;
 
         public static void Configure(SmartPrioritiesConfig loadedConfig)
         {
@@ -18,12 +23,17 @@ namespace OniSmartPriorities
         public static void Reset()
         {
             // Un nuovo save riparte da zero, no dal tempo della colonia precedente.
+            pendingUpdates.Clear();
             nextRebalanceTime = -1f;
+            nextUpdateTime = -1f;
         }
 
         public static void RequestRebalance()
         {
+            // Un cambio esplicito rende vecio qualsiasi piano ancora in coda.
+            pendingUpdates.Clear();
             nextRebalanceTime = -1f;
+            nextUpdateTime = -1f;
         }
 
         public static void TryRebalance()
@@ -34,6 +44,17 @@ namespace OniSmartPriorities
             }
 
             var now = GameClock.Instance.GetTime();
+            if (pendingUpdates.Count > 0)
+            {
+                if (nextUpdateTime < 0f || now >= nextUpdateTime)
+                {
+                    ApplyPendingUpdates();
+                    nextUpdateTime = now + 1f;
+                }
+
+                return;
+            }
+
             if (nextRebalanceTime >= 0f && now < nextRebalanceTime)
             {
                 return;
@@ -70,7 +91,7 @@ namespace OniSmartPriorities
                 return;
             }
 
-            var changedPriorities = 0;
+            var updates = new List<PriorityUpdate>();
             var uncoveredGroups = new List<string>();
 
             foreach (var group in Db.Get().ChoreGroups.resources)
@@ -108,8 +129,7 @@ namespace OniSmartPriorities
                         continue;
                     }
 
-                    worker.Consumer.SetPersonalPriority(group, targetPriority);
-                    changedPriorities++;
+                    updates.Add(new PriorityUpdate(worker, group, targetPriority));
                 }
             }
 
@@ -120,11 +140,49 @@ namespace OniSmartPriorities
                     + string.Join(", ", uncoveredGroups));
             }
 
-            if (changedPriorities > 0)
+            if (updates.Count > 0)
             {
                 Debug.Log(
-                    $"[Smart Priorities] Updated {changedPriorities} priorities "
+                    $"[Smart Priorities] Queued {updates.Count} priority updates "
                     + $"across {workers.Count} duplicants.");
+                pendingUpdates.Replace(updates);
+                nextUpdateTime = -1f;
+            }
+        }
+
+        private static void ApplyPendingUpdates()
+        {
+            var applied = 0;
+            foreach (var update in pendingUpdates.Take(PriorityChangesPerSecond))
+            {
+                try
+                {
+                    if (!update.Worker.IsValid
+                        || !update.Worker.State.Enabled
+                        || update.Worker.Consumer.IsChoreGroupDisabled(update.Group)
+                        || (update.Worker.Consumer.GetPersonalPriority(update.Group)
+                            == update.TargetPriority
+                            && update.Worker.Consumer.IsPermittedByUser(update.Group)))
+                    {
+                        continue;
+                    }
+
+                    // Spalma le rivalutazioni chore: el frame no se ciapa tuto el lavoro.
+                    update.Worker.Consumer.SetPersonalPriority(
+                        update.Group,
+                        update.TargetPriority);
+                    applied++;
+                }
+                catch (Exception exception)
+                {
+                    Debug.LogError(
+                        $"[Smart Priorities] Priority update failed: {exception}");
+                }
+            }
+
+            if (pendingUpdates.Count == 0 && applied > 0)
+            {
+                Debug.Log("[Smart Priorities] Incremental priority update completed.");
             }
         }
 
@@ -169,6 +227,22 @@ namespace OniSmartPriorities
                 !string.IsNullOrEmpty(Id)
                 && Consumer != null
                 && State != null;
+        }
+
+        private sealed class PriorityUpdate
+        {
+            public PriorityUpdate(Worker worker, ChoreGroup group, int targetPriority)
+            {
+                Worker = worker;
+                Group = group;
+                TargetPriority = targetPriority;
+            }
+
+            public Worker Worker { get; }
+
+            public ChoreGroup Group { get; }
+
+            public int TargetPriority { get; }
         }
     }
 }

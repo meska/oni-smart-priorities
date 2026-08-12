@@ -1,5 +1,6 @@
 [h1]Smart Priorities[/h1]
-[b]Current version: 2.5.0[/b]
+[b]Current version: 2.5.1[/b]
+[b]Version 2.5.1:[/b] Priority changes are now applied incrementally, avoiding a periodic spike when ONI reevaluates many duplicants' chores in the same frame.
 [b]Version 2.5:[/b] Adds a built-in self-updater that bypasses stale ONI legacy Workshop caches, validates the current Steam package, preserves configuration, and installs it safely after restart.
 [b]Version 2.4.3:[/b] Printing Pod interests and their matching skill values stay green when that job is among the least represented on the clicked asteroid. Yellow is used only when the clicked asteroid has better coverage and another inhabited asteroid needs that job more. The best candidate for the clicked pod is marked with a star.
 [b]Version 2.3:[/b] Optional automatic skill learning now saves enough points for a complete route to a duplicant's next interest skill, includes required non-interest prerequisites, and proceeds only when the final morale remains safe.

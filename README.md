@@ -22,13 +22,14 @@ vitale` è alta (4) per tutti e `Attivazione` è molto alta (5), così i compiti
 essenziali e gli ordini manuali non restano in attesa.
 
 La mod gestisce duplicanti organici e bionici. Le priorità vengono ricalcolate
-ogni 60 secondi di gioco e applicate gradualmente, evitando che tutte le
-rivalutazioni dei lavori ricadano sullo stesso frame. Seguono quindi la crescita
-degli attributi e l'arrivo di nuovi duplicanti riducendo i picchi periodici. I
-duplicanti morti o in fase di distruzione vengono
-esclusi sia dal calcolo sia dalla colonna Smart. Le modifiche manuali nella
-schermata Priorità vengono riallineate al calcolo automatico al
-ribilanciamento successivo.
+ogni 60 secondi di gioco da un solo controller per colonia e applicate
+gradualmente, evitando che tutte le rivalutazioni dei lavori ricadano sullo
+stesso frame. Un target cambiato deve inoltre restare stabile per due
+rilevazioni prima di essere applicato, così i modificatori temporanei non fanno
+oscillare continuamente le priorità. I duplicanti morti o in fase di
+distruzione vengono esclusi sia dal calcolo sia dalla colonna Smart. Le
+modifiche manuali nella schermata Priorità vengono riallineate al calcolo
+automatico al ribilanciamento successivo.
 
 Nella schermata Priorità compare una colonna `Smart` con un interruttore per
 ogni duplicante; l'interruttore nell'intestazione agisce su tutta la colonia.

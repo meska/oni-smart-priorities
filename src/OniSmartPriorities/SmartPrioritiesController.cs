@@ -8,12 +8,16 @@ namespace OniSmartPriorities
     public static class SmartPrioritiesController
     {
         private const int PriorityChangesPerSecond = 2;
+        private const int StableObservationsRequired = 2;
 
         private static SmartPrioritiesConfig config = new SmartPrioritiesConfig();
         private static readonly IncrementalBatch<PriorityUpdate> pendingUpdates =
             new IncrementalBatch<PriorityUpdate>();
+        private static readonly StableChangeTracker<string, int> stableTargets =
+            new StableChangeTracker<string, int>();
         private static float nextRebalanceTime = -1f;
         private static float nextUpdateTime = -1f;
+        private static bool applyNextPlanImmediately = true;
 
         public static void Configure(SmartPrioritiesConfig loadedConfig)
         {
@@ -24,16 +28,20 @@ namespace OniSmartPriorities
         {
             // Un nuovo save riparte da zero, no dal tempo della colonia precedente.
             pendingUpdates.Clear();
+            stableTargets.Clear();
             nextRebalanceTime = -1f;
             nextUpdateTime = -1f;
+            applyNextPlanImmediately = true;
         }
 
         public static void RequestRebalance()
         {
             // Un cambio esplicito rende vecio qualsiasi piano ancora in coda.
             pendingUpdates.Clear();
+            stableTargets.Clear();
             nextRebalanceTime = -1f;
             nextUpdateTime = -1f;
+            applyNextPlanImmediately = true;
         }
 
         public static void TryRebalance()
@@ -93,6 +101,7 @@ namespace OniSmartPriorities
 
             var updates = new List<PriorityUpdate>();
             var uncoveredGroups = new List<string>();
+            var observedTargets = new HashSet<string>();
 
             foreach (var group in Db.Get().ChoreGroups.resources)
             {
@@ -123,15 +132,28 @@ namespace OniSmartPriorities
                 foreach (var worker in eligibleWorkers)
                 {
                     var targetPriority = priorities[worker.Id];
-                    if (worker.Consumer.GetPersonalPriority(group) == targetPriority
-                        && worker.Consumer.IsPermittedByUser(group))
+                    var targetKey = worker.Id + "\u001f" + group.Id;
+                    if (worker.Consumer.GetPersonalPriority(group) == targetPriority)
                     {
+                        stableTargets.Forget(targetKey);
                         continue;
                     }
 
-                    updates.Add(new PriorityUpdate(worker, group, targetPriority));
+                    observedTargets.Add(targetKey);
+                    if (applyNextPlanImmediately
+                        || stableTargets.Observe(
+                            targetKey,
+                            targetPriority,
+                            StableObservationsRequired))
+                    {
+                        updates.Add(new PriorityUpdate(worker, group, targetPriority));
+                        stableTargets.Forget(targetKey);
+                    }
                 }
             }
+
+            stableTargets.ForgetExcept(observedTargets);
+            applyNextPlanImmediately = false;
 
             if (uncoveredGroups.Count > 0)
             {
@@ -160,9 +182,8 @@ namespace OniSmartPriorities
                     if (!update.Worker.IsValid
                         || !update.Worker.State.Enabled
                         || update.Worker.Consumer.IsChoreGroupDisabled(update.Group)
-                        || (update.Worker.Consumer.GetPersonalPriority(update.Group)
-                            == update.TargetPriority
-                            && update.Worker.Consumer.IsPermittedByUser(update.Group)))
+                        || update.Worker.Consumer.GetPersonalPriority(update.Group)
+                            == update.TargetPriority)
                     {
                         continue;
                     }

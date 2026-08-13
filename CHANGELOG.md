@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## 2.5.2 - 2026-08-13
+
+### Changed
+
+- Run the periodic controller once per colony instead of once per duplicant.
+- Wait for a changed target to remain stable across two rebalances before
+  applying it, reducing priority churn caused by temporary skill modifiers.
+
+### Fixed
+
+- Avoid redundant chore invalidations when the numeric priority is already at
+  its target value.
+
 ## 2.5.1 - 2026-08-12
 
 ### Changed

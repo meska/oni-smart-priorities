@@ -71,18 +71,19 @@ namespace OniSmartPriorities
     [HarmonyPatch(typeof(ScheduleManager), "OnSpawn")]
     internal static class ScheduleManagerOnSpawnPatch
     {
-        private static void Postfix()
+        private static void Postfix(ScheduleManager __instance)
         {
             SmartPrioritiesController.Reset();
+            __instance.gameObject.AddOrGet<SmartPrioritiesTicker>();
             SmartPrioritiesController.TryRebalance();
         }
     }
 
-    [HarmonyPatch(typeof(MinionIdentity), nameof(MinionIdentity.Sim1000ms))]
-    internal static class MinionIdentitySim1000msPatch
+    internal sealed class SmartPrioritiesTicker : KMonoBehaviour, ISim1000ms
     {
-        private static void Postfix()
+        public void Sim1000ms(float dt)
         {
+            // Un solo ticker per colonia: no un callback per ogni duplicante.
             SmartPrioritiesController.TryRebalance();
         }
     }

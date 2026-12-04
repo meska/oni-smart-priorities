@@ -10,10 +10,12 @@ namespace OniSmartPriorities
     internal static class SleepSpeedupController
     {
         private static readonly SleepSpeedupPolicy policy = new SleepSpeedupPolicy();
+        private static string lastReason = string.Empty;
 
         public static void Reset()
         {
             policy.Reset();
+            lastReason = string.Empty;
         }
 
         public static void Tick(SmartPrioritiesConfig config)
@@ -27,7 +29,16 @@ namespace OniSmartPriorities
             try
             {
                 var enabled = config != null && config.SpeedUpWhenAllSleep;
-                var sleeping = (enabled || policy.IsBoosted) && AreAllSleeping();
+                var reason = string.Empty;
+                var sleeping = (enabled || policy.IsBoosted) && AreAllSleeping(out reason);
+                if (enabled && reason != lastReason)
+                {
+                    // Solo ai cambi: spiega perché no scatta, senza riempire el log ogni secondo.
+                    lastReason = reason;
+                    Debug.Log("[Smart Priorities] Sleep speed-up state: "
+                        + (reason.Length == 0 ? "everyone is in a sleep block" : reason));
+                }
+
                 var action = policy.Evaluate(
                     enabled,
                     sleeping,
@@ -48,8 +59,9 @@ namespace OniSmartPriorities
             }
         }
 
-        private static bool AreAllSleeping()
+        private static bool AreAllSleeping(out string reason)
         {
+            reason = string.Empty;
             var sleep = Db.Get().ScheduleBlockTypes.Sleep;
             var count = 0;
             foreach (var identity in Components.LiveMinionIdentities.Items.ToList())
@@ -62,22 +74,31 @@ namespace OniSmartPriorities
                 var world = identity.gameObject.GetMyWorld();
                 if (world == null || world.AlertManager.IsRedAlert())
                 {
+                    reason = "red alert or no world for " + identity.GetProperName();
                     return false;
                 }
 
                 var block = identity.GetComponent<Schedulable>()?.GetSchedule()?.GetCurrentScheduleBlock();
                 if (block == null || block.allowed_types == null || block.allowed_types.Count == 0)
                 {
+                    reason = "no schedule block for " + identity.GetProperName();
                     return false;
                 }
 
                 // Basta un solo tipo diverso da Sleep (lavoro de note incluso) per no scattare.
                 if (block.allowed_types.Any(type => type != sleep))
                 {
+                    reason = identity.GetProperName() + " is not in a sleep block ("
+                        + string.Join("+", block.allowed_types.Select(type => type.Id).ToArray()) + ")";
                     return false;
                 }
 
                 count++;
+            }
+
+            if (count == 0)
+            {
+                reason = "no live duplicants";
             }
 
             return count > 0;

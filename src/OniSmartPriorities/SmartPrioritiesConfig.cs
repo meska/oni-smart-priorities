@@ -38,6 +38,16 @@ namespace OniSmartPriorities
         [JsonProperty]
         public bool AutoLearnInterestSkills { get; set; }
 
+        [Option(
+            "Speed up while everyone sleeps",
+            "Switches the game to maximum speed while every duplicant is in a "
+                + "sleep-only schedule block, and restores the previous speed when "
+                + "anyone wakes up. It never triggers if somebody works at night, "
+                + "during red alert, or while you are paused or choose a speed yourself.",
+            "Time")]
+        [JsonProperty]
+        public bool SpeedUpWhenAllSleep { get; set; }
+
         public static SmartPrioritiesConfig Load(string modPath)
         {
             try

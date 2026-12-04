@@ -74,8 +74,10 @@ namespace OniSmartPriorities
         private static void Postfix(ScheduleManager __instance)
         {
             SmartPrioritiesController.Reset();
+            SleepSpeedupController.Reset();
             __instance.gameObject.AddOrGet<SmartPrioritiesTicker>();
             SmartPrioritiesController.TryRebalance();
+            SleepSpeedupController.Tick(SmartPrioritiesController.CurrentConfig);
         }
     }
 

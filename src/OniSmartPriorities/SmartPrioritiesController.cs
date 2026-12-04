@@ -19,6 +19,8 @@ namespace OniSmartPriorities
         private static float nextUpdateTime = -1f;
         private static bool applyNextPlanImmediately = true;
 
+        internal static SmartPrioritiesConfig CurrentConfig => config;
+
         public static void Configure(SmartPrioritiesConfig loadedConfig)
         {
             config = loadedConfig ?? new SmartPrioritiesConfig();

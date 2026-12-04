@@ -21,6 +21,7 @@
     <Compile Include="../../src/OniSmartPriorities/StableChangeTracker.cs" Link="StableChangeTracker.cs" />
     <Compile Include="../../src/OniSmartPriorities/PriorityPolicy.cs" Link="PriorityPolicy.cs" />
     <Compile Include="../../src/OniSmartPriorities/RecruitmentAdvisorPolicy.cs" Link="RecruitmentAdvisorPolicy.cs" />
+    <Compile Include="../../src/OniSmartPriorities/SleepSpeedupPolicy.cs" Link="SleepSpeedupPolicy.cs" />
     <Compile Include="../../src/OniSmartPriorities/WorkshopUpdatePolicy.cs" Link="WorkshopUpdatePolicy.cs" />
   </ItemGroup>
 </Project>

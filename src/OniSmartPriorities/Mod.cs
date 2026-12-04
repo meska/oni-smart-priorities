@@ -77,7 +77,6 @@ namespace OniSmartPriorities
             SleepSpeedupController.Reset();
             __instance.gameObject.AddOrGet<SmartPrioritiesTicker>();
             SmartPrioritiesController.TryRebalance();
-            SleepSpeedupController.Tick(SmartPrioritiesController.CurrentConfig);
         }
     }
 
@@ -87,6 +86,7 @@ namespace OniSmartPriorities
         {
             // Un solo ticker per colonia: no un callback per ogni duplicante.
             SmartPrioritiesController.TryRebalance();
+            SleepSpeedupController.Tick(SmartPrioritiesController.CurrentConfig);
         }
     }
 

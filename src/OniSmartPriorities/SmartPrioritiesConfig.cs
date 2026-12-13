@@ -48,6 +48,14 @@ namespace OniSmartPriorities
         [JsonProperty]
         public bool SpeedUpWhenAllSleep { get; set; }
 
+        [Option(
+            "Dig out entombed buildings",
+            "Automatically marks for digging the natural solid cells that cover buildings "
+                + "reported as buried in the Burials diagnostic. It never touches constructed tiles.",
+            "Digging")]
+        [JsonProperty]
+        public bool DigEntombedBuildings { get; set; }
+
         public static SmartPrioritiesConfig Load(string modPath)
         {
             try

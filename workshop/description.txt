@@ -1,5 +1,6 @@
 [h1]Smart Priorities[/h1]
-[b]Current version: 2.5.2[/b]
+[b]Current version: 2.6.0[/b]
+[b]Version 2.6.0:[/b] Adds two optional features, both off by default: speed up to maximum while every duplicant sleeps (never with night workers, red alert or pause), and automatic dig orders for buildings reported as buried in the Burials diagnostic.
 [b]Version 2.5.2:[/b] Runs one controller per colony, skips redundant chore invalidations, and waits for changed targets to stabilize before applying them.
 [b]Version 2.5:[/b] Adds a built-in self-updater that bypasses stale ONI legacy Workshop caches, validates the current Steam package, preserves configuration, and installs it safely after restart.
 [b]Version 2.4.3:[/b] Printing Pod interests and their matching skill values stay green when that job is among the least represented on the clicked asteroid. Yellow is used only when the clicked asteroid has better coverage and another inhabited asteroid needs that job more. The best candidate for the clicked pod is marked with a star.
@@ -27,6 +28,8 @@ Automatically balances duplicant work priorities according to their relative ski
 [*]Waits until the whole path is affordable instead of spending points on partial routes.
 [*]Skill automation is disabled by default and can be changed from the mod options without restarting.
 [*]Advises which Printing Pod candidate best fills missing or scarce skills on the asteroid whose pod was opened.
+[*]Optionally switches to maximum speed while every duplicant is asleep, restoring your previous speed when anyone wakes up.
+[*]Optionally marks natural solid cells for digging when a building is reported as buried (Burials diagnostic).
 [*]Colors underrepresented interests and skill values green for the clicked asteroid, or yellow when another inhabited asteroid needs them more.
 [*]Checks the authoritative Steam package directly when ONI's legacy Workshop cache is stale.
 [/list]

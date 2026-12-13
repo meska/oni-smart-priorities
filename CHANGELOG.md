@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+## 2.6.0 - 2026-12-08
+
+### Added
+
+- Optional "Speed up while everyone sleeps" (Time, off by default): switches to
+  maximum speed while every living duplicant is in a sleep-only schedule block,
+  including those queued for a bed, and restores the previous speed when anyone
+  wakes up. It does not trigger with night workers, during red alert or while
+  paused, and it respects manual speed changes.
+- Optional "Dig out entombed buildings" (Digging, off by default): places a dig
+  order on the natural solid cells covering buildings reported as buried in the
+  Burials diagnostic. It never touches constructed tiles.
+
 ## 2.5.2 - 2026-08-13
 
 ### Changed

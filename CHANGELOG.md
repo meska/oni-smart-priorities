@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed
+
+- Auto-learn now prefers digging (Mining) and research (Researching) skills for
+  duplicants with that interest, even when their route costs one extra point.
+
 ## 2.6.0 - 2026-12-08
 
 ### Added

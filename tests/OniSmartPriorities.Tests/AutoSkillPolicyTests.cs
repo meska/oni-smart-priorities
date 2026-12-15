@@ -21,6 +21,57 @@ namespace OniSmartPriorities.Tests
         }
 
         [Fact]
+        public void PrefersDiggingOverEquallyShortRoute()
+        {
+            var plan = Choose(
+                new[]
+                {
+                    Skill("Cooking1", aptitude: true, workSkillLevel: 9),
+                    Skill("Mining1", aptitude: true, workSkillLevel: 1)
+                },
+                points: 1,
+                morale: 20,
+                expectation: 5);
+
+            Assert.Equal(new[] { "Mining1" }, plan!.SkillIds);
+        }
+
+        [Fact]
+        public void PrefersResearchEvenWithOneExtraPoint()
+        {
+            var plan = Choose(
+                new[]
+                {
+                    Skill("Cooking1", aptitude: true),
+                    Skill("Researching1"),
+                    Skill("Researching2", new[] { "Researching1" }, aptitude: true)
+                },
+                points: 2,
+                morale: 20,
+                expectation: 5);
+
+            Assert.Equal(new[] { "Researching1", "Researching2" }, plan!.SkillIds);
+        }
+
+        [Fact]
+        public void DoesNotPreferDiggingWhenRouteIsMuchLonger()
+        {
+            var plan = Choose(
+                new[]
+                {
+                    Skill("Cooking1", aptitude: true),
+                    Skill("Mining1"),
+                    Skill("Mining2", new[] { "Mining1" }),
+                    Skill("Mining3", new[] { "Mining2" }, aptitude: true)
+                },
+                points: 3,
+                morale: 20,
+                expectation: 5);
+
+            Assert.Equal(new[] { "Cooking1" }, plan!.SkillIds);
+        }
+
+        [Fact]
         public void IncludesNonInterestPrerequisitesInOrder()
         {
             var plan = Choose(
@@ -121,10 +172,10 @@ namespace OniSmartPriorities.Tests
                         expectation: 1,
                         moraleBonus: 1,
                         workSkillLevel: 2),
-                    Skill("Mining1", expectation: 1),
+                    Skill("Hauling1", expectation: 1),
                     Skill(
-                        "Mining2",
-                        new[] { "Mining1" },
+                        "Hauling2",
+                        new[] { "Hauling1" },
                         aptitude: true,
                         expectation: 2,
                         moraleBonus: 1,

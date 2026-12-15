@@ -114,13 +114,32 @@ namespace OniSmartPriorities
                     target.WorkSkillLevel));
             }
 
-            // Prima el percorso curto; dopo, el mestiere dove el dupe rende de più.
+            if (plans.Count == 0)
+            {
+                return null;
+            }
+
+            // Prima el percorso curto; scavo e scienza vinsi anca se costa un punto in più;
+            // dopo, el mestiere dove el dupe rende de più.
+            var shortest = plans.Min(candidate => candidate.Plan.SkillIds.Count);
             return plans
-                .OrderBy(candidate => candidate.Plan.SkillIds.Count)
+                .OrderByDescending(candidate =>
+                    IsPreferred(candidate.Plan.TargetSkillId)
+                        && candidate.Plan.SkillIds.Count <= shortest + PreferredExtraPoints)
+                .ThenBy(candidate => candidate.Plan.SkillIds.Count)
                 .ThenByDescending(candidate => candidate.WorkSkillLevel)
                 .ThenBy(candidate => candidate.Plan.TargetSkillId, StringComparer.Ordinal)
                 .Select(candidate => candidate.Plan)
-                .FirstOrDefault();
+                .First();
+        }
+
+        internal const int PreferredExtraPoints = 1;
+
+        // Scavo (Mining*) e scienza (Researching*): i mestieri che sblocca la colonia.
+        internal static bool IsPreferred(string skillId)
+        {
+            return skillId.StartsWith("Mining", StringComparison.Ordinal)
+                || skillId.StartsWith("Researching", StringComparison.Ordinal);
         }
 
         private static IReadOnlyList<AutoSkillCandidate>? BuildRoute(

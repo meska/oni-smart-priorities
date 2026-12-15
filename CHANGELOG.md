@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 2.6.1 - 2026-12-13
+
 ### Changed
 
 - Auto-learn now prefers digging (Mining) and research (Researching) skills for

@@ -1,5 +1,6 @@
 [h1]Smart Priorities[/h1]
-[b]Current version: 2.6.0[/b]
+[b]Current version: 2.6.1[/b]
+[b]Version 2.6.1:[/b] Optional skill learning now prefers digging (Mining) and research (Researching) skills for duplicants interested in them, even when the route costs one extra skill point.
 [b]Version 2.6.0:[/b] Adds two optional features, both off by default: speed up to maximum while every duplicant sleeps (never with night workers, red alert or pause), and automatic dig orders for buildings reported as buried in the Burials diagnostic.
 [b]Version 2.5.2:[/b] Runs one controller per colony, skips redundant chore invalidations, and waits for changed targets to stabilize before applying them.
 [b]Version 2.5:[/b] Adds a built-in self-updater that bypasses stale ONI legacy Workshop caches, validates the current Steam package, preserves configuration, and installs it safely after restart.
